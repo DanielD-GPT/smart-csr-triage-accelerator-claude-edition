@@ -1,0 +1,104 @@
+trigger:
+  branches:
+    include: [main]
+
+parameters:
+  - name: deploy
+    type: boolean
+    default: false
+  - name: profile
+    type: string
+    default: dev
+    values: [dev, prod]
+
+stages:
+  - stage: Verify
+    jobs:
+      - job: offline
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.12'
+          - bash: |
+              set -euo pipefail
+              python -m venv .venv
+              .venv/bin/python -c "import sys,pathlib; assert pathlib.Path(sys.prefix)==pathlib.Path('.venv').resolve() and sys.version_info[:2]==(3,12)"
+              .venv/bin/python -m pip --require-virtualenv install --require-hashes -r requirements-dev.lock
+              .venv/bin/python -m pip --require-virtualenv install --no-deps --no-build-isolation -e .
+              .venv/bin/python -m ruff check
+              .venv/bin/python -m ruff format --check
+              .venv/bin/python -m mypy
+              .venv/bin/python scripts/export_schemas.py --check
+              .venv/bin/python scripts/verify_coverage.py
+              .venv/bin/python eval/replay.py
+      - job: infrastructure
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - pwsh: |
+              $ErrorActionPreference = 'Stop'
+              Install-Module PSRule.Rules.Azure -RequiredVersion 1.47.0 -Scope CurrentUser -Force
+              ./scripts/verify-infra.ps1 -Policy
+            displayName: Build and lint Bicep; enforce PSRule for Azure
+          - publish: reports/infra
+            artifact: infrastructure-policy-findings
+            condition: succeededOrFailed()
+      - job: compose
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.12'
+          - bash: |
+              set -euo pipefail
+              python -m venv .venv
+              .venv/bin/python -c "import sys,pathlib; assert pathlib.Path(sys.prefix)==pathlib.Path('.venv').resolve() and sys.version_info[:2]==(3,12)"
+              .venv/bin/python -m pip --require-virtualenv install --require-hashes -r requirements-dev.lock
+              .venv/bin/python -m pip --require-virtualenv install --no-deps --no-build-isolation -e .
+              bash scripts/verify-compose.sh
+            displayName: Replay synthetic shadow traffic through Compose
+  - ${{ if eq(parameters.deploy, true) }}:
+      - stage: Deploy
+        dependsOn: Verify
+        condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+        variables:
+          - group: csr-${{ parameters.profile }}
+        jobs:
+          - deployment: release
+            environment: csr-${{ parameters.profile }}
+            pool:
+              ${{ if eq(parameters.profile, 'dev') }}:
+                vmImage: ubuntu-latest
+              ${{ else }}:
+                name: csr-private
+            strategy:
+              runOnce:
+                deploy:
+                  steps:
+                    - checkout: self
+                      persistCredentials: false
+                    - task: UsePythonVersion@0
+                      inputs:
+                        versionSpec: '3.12'
+                    - bash: |
+                        set -euo pipefail
+                        python -m venv .venv
+                        .venv/bin/python -c "import sys,pathlib; assert pathlib.Path(sys.prefix)==pathlib.Path('.venv').resolve() and sys.version_info[:2]==(3,12)"
+                        .venv/bin/python -m pip --require-virtualenv install --require-hashes -r requirements.lock
+                    - task: AzureCLI@2
+                      inputs:
+                        azureSubscription: csr-${{ parameters.profile }}-oidc
+                        scriptType: pscore
+                        scriptLocation: inlineScript
+                        inlineScript: |
+                          ./scripts/deploy.ps1 -Profile $env:CSR_PROFILE -ResourceGroup $env:CSR_RESOURCE_GROUP `
+                            -CommitSha $env:BUILD_SOURCEVERSION -Overrides $env:CSR_OVERRIDES -Apply -WorkflowHost $env:CSR_WORKFLOW_HOST
+                      env:
+                        CSR_PROFILE: ${{ parameters.profile }}
+                        CSR_RESOURCE_GROUP: $(AZURE_RESOURCE_GROUP)
+                        CSR_OVERRIDES: $(CSR_OVERRIDES_JSON)
+                        CSR_WORKFLOW_HOST: $(CSR_WORKFLOW_HOST)
+                        PYTHONPATH: ./src

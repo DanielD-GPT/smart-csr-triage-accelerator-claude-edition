@@ -1,0 +1,15 @@
+# TODO(customer): confirm all targets and minimum number of labeled examples per outcome.
+min_p1_recall: 1.0
+min_suppression_precision: 0.98
+min_actionable_recall: 0.95
+min_duplicate_precision: 0.90
+min_duplicate_recall: 0.90
+min_category_accuracy: 0.85
+min_priority_accuracy: 0.85
+min_assignment_group_accuracy: 0.85
+max_review_rate: 0.15
+p95_latency_ceiling_seconds:
+  p1: 60
+  csr: 60
+  alert: null # TODO(customer): set the non-P1 alert p95 target.
+consecutive_days: 14

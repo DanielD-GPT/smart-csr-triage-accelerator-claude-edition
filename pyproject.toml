@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smart-csr-triage-accelerator"
+version = "0.1.0"
+description = "Shadow-first intake and triage for ServiceNow incidents"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "azure-ai-projects>=2.11,<3",
+    "azure-cosmos>=4.17,<5",
+    "azure-identity>=1.27,<2",
+    "azure-keyvault-secrets>=4.12,<5",
+    "azure-monitor-opentelemetry>=1.8,<2",
+    "azure-search-documents>=12,<13",
+    "azure-servicebus>=7.15,<8",
+    "azure-storage-blob>=12.31,<13",
+    "fastapi>=0.120,<1",
+    "httpx>=0.28,<1",
+    "openai>=3,<4",
+    "opentelemetry-api>=1.45,<2",
+    "pydantic>=2.12,<3",
+    "pydantic-settings>=2.12,<3",
+    "PyYAML>=6.0.2,<7",
+    "uvicorn>=0.38,<1",
+]
+
+[dependency-groups]
+dev = [
+    "jsonschema[format-nongpl]>=4.25,<5",
+    "mypy>=1.19,<2",
+    "pytest>=9,<10",
+    "pytest-cov>=7,<8",
+    "ruff>=0.15,<1",
+    "setuptools>=80",
+    "types-jsonschema>=4.25",
+    "types-PyYAML>=6.0.12",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "scripts", "tests", "eval", "tasks.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
+markers = ["live: opt-in, read-only or synthetic tests against configured external services"]
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+omit = ["tests/*", ".venv/*", "reports/*", "build/*", "dist/*"]

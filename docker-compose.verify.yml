@@ -1,0 +1,10 @@
+services:
+  mock-servicenow:
+    volumes:
+      - state:/state:ro
+    environment:
+      MOCK_SERVICENOW_FIXTURE: /state/replay-fixtures/incidents.json
+  worker:
+    environment:
+      LLM_MODE: fake
+      MODEL_FIXTURE_PATH: /state/replay-fixtures/models.json

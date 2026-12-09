@@ -1,0 +1,16 @@
+{
+  "managedApiConnections": {
+    "office365": {
+      "api": { "id": "@appsetting('MAIL_MANAGED_API_ID')" },
+      "connection": { "id": "@appsetting('MAIL_CONNECTION_ID')" },
+      "connectionRuntimeUrl": "@appsetting('MAIL_CONNECTION_RUNTIME_URL')",
+      "authentication": { "type": "ManagedServiceIdentity" }
+    },
+    "sql": {
+      "api": { "id": "@appsetting('SQL_MANAGED_API_ID')" },
+      "connection": { "id": "@appsetting('SQL_CONNECTION_ID')" },
+      "connectionRuntimeUrl": "@appsetting('SQL_CONNECTION_RUNTIME_URL')",
+      "authentication": { "type": "ManagedServiceIdentity" }
+    }
+  }
+}

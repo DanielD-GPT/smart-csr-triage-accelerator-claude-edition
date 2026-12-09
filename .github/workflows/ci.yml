@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m venv .venv
+      - run: .venv/bin/python -c "import sys,pathlib; assert pathlib.Path(sys.prefix)==pathlib.Path('.venv').resolve() and sys.version_info[:2]==(3,12)"
+      - run: .venv/bin/python -m pip --require-virtualenv install --require-hashes -r requirements-dev.lock
+      - run: .venv/bin/python -m pip --require-virtualenv install --no-deps --no-build-isolation -e .
+      - run: .venv/bin/python -m ruff check
+      - run: .venv/bin/python -m ruff format --check
+      - run: .venv/bin/python -m mypy
+      - run: .venv/bin/python scripts/export_schemas.py --check
+      - run: .venv/bin/python scripts/create_agent.py
+      - run: .venv/bin/python scripts/smoke_triage.py
+      - run: .venv/bin/python scripts/verify_coverage.py
+      - run: .venv/bin/python eval/replay.py
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Set up isolated replay interpreter
+        run: |
+          python -m venv .venv
+          .venv/bin/python -c "import sys,pathlib; assert pathlib.Path(sys.prefix)==pathlib.Path('.venv').resolve() and sys.version_info[:2]==(3,12)"
+          .venv/bin/python -m pip --require-virtualenv install --require-hashes -r requirements-dev.lock
+          .venv/bin/python -m pip --require-virtualenv install --no-deps --no-build-isolation -e .
+      - run: bash scripts/verify-compose.sh
+  devcontainer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: bash scripts/verify-compose.sh
+  infrastructure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          Install-Module PSRule.Rules.Azure -RequiredVersion 1.47.0 -Scope CurrentUser -Force
+          ./scripts/verify-infra.ps1 -Policy
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: infrastructure-policy-findings
+          path: reports/infra/*.psrule.json

@@ -1,0 +1,22 @@
+[
+  {"id":"p1-pay","subject":"Payment outage","expected":"create","p1":true},
+  {"id":"p1-csr","subject":"Checkout unavailable","expected":"create","p1":true,"source":"csr"},
+  {"id":"load-1","subject":"Example report load failed","expected":"create","source":"csr"},
+  {"id":"load-2","subject":"Example batch load failed","expected":"create"},
+  {"id":"load-3","subject":"Report delivery failure","expected":"create"},
+  {"id":"load-4","subject":"Report generation failure","expected":"create","source":"csr"},
+  {"id":"load-5","subject":"Daily summary missing","expected":"create"},
+  {"id":"load-6","subject":"Shift export failed","expected":"create"},
+  {"id":"load-7","subject":"Unable to view report","expected":"create","source":"csr"},
+  {"id":"dup-1","subject":"Batch load failed again","expected":"work_note","ticket":"INC1234"},
+  {"id":"dup-2","subject":"Nightly report load failed again","expected":"work_note","ticket":"INC4567"},
+  {"id":"dup-3","subject":"Report load failed again","expected":"work_note","ticket":"INC5678"},
+  {"id":"closed","subject":"Batch load failed after closure","expected":"create","ticket":"INC7890","closed":true},
+  {"id":"noise-1","subject":"Synthetic healthcheck successful","expected":"suppress"},
+  {"id":"noise-2","subject":"Synthetic healthcheck successful: batch","expected":"suppress"},
+  {"id":"noise-3","subject":"Synthetic healthcheck successful: report","expected":"suppress"},
+  {"id":"noise-4","subject":"Synthetic healthcheck successful: startup","expected":"suppress"},
+  {"id":"noise-5","subject":"Synthetic healthcheck successful: scheduler","expected":"suppress"},
+  {"id":"noise-6","subject":"Synthetic healthcheck successful: delivery","expected":"suppress"},
+  {"id":"review","subject":"Misrouted CSR","expected":"review","source":"csr"}
+]

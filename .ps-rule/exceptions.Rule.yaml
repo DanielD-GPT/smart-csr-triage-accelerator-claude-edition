@@ -1,0 +1,49 @@
+---
+# Baseline is deliberately single-region and keyless for synthetic dev evaluations.
+apiVersion: github.com/microsoft/PSRule/v1
+kind: SuppressionGroup
+metadata:
+  name: CsrDevPocTradeoffs
+spec:
+  rule:
+    - Azure.Log.Replication               # Avoid a second region and duplicated workspace ingestion.
+    - Azure.KeyVault.Firewall              # Use public HTTPS and Entra RBAC without a private runner.
+    - Azure.Storage.Firewall               # Use public HTTPS and Entra RBAC without Private Link.
+    - Azure.Cosmos.AvailabilityZone        # Single-region serverless preserves the POC price point.
+    - Azure.Cosmos.PublicAccess            # Use Entra-only access without Private Link.
+    - Azure.Search.QuerySLA                # One Basic replica avoids paid query capacity.
+    - Azure.Search.IndexSLA                # One Basic replica avoids paid indexing capacity.
+    - Azure.ACR.GeoReplica                 # Disposable dev images do not require a second region.
+    - Azure.ACR.MinSku                     # Basic registry avoids Premium charges.
+    - Azure.ACR.ExportPolicy               # Disabling ACR export policy requires private Premium.
+    - Azure.AI.PublicAccess                # Use Entra-only access without private infrastructure.
+    - Azure.AI.PrivateEndpoints            # Avoid private endpoint and runner costs in dev.
+    - Azure.ContainerApp.AvailabilityZone  # Avoid the zonal VNet workload footprint for the POC.
+    - Azure.ContainerApp.PublicAccess      # Entra-protected HTTPS enables public POC access.
+  if:
+    field: tags.environment
+    equals: dev
+---
+# TODO(customer): Select a supported paired workspace region and confirm diagnostic data residency.
+apiVersion: github.com/microsoft/PSRule/v1
+kind: SuppressionGroup
+metadata:
+  name: CsrProdWorkspaceReplicaPending
+spec:
+  rule:
+    - Azure.Log.Replication
+  if:
+    field: tags.csr_workspace_replica
+    equals: prod-pending
+---
+# TODO(customer): Choose an approved ACR replication region that meets residency, RTO, and budget.
+apiVersion: github.com/microsoft/PSRule/v1
+kind: SuppressionGroup
+metadata:
+  name: CsrProdRegistryReplicaPending
+spec:
+  rule:
+    - Azure.ACR.GeoReplica
+  if:
+    field: tags.csr_registry_replica
+    equals: prod-pending

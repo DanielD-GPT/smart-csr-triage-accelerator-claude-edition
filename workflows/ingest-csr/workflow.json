@@ -1,0 +1,42 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "New_or_updated_CSR": {
+        "type": "ApiConnection",
+        "recurrence": { "frequency": "Minute", "interval": "@int(appsetting('CSR_POLL_MINUTES'))" },
+        "splitOn": "@triggerBody()?['value']",
+        "inputs": {
+          "host": { "connection": { "referenceName": "sql" } },
+          "method": "get",
+          "path": "/v2/datasets/@{encodeURIComponent(encodeURIComponent(appsetting('CSR_SQL_SERVER')))},@{encodeURIComponent(encodeURIComponent(appsetting('CSR_SQL_DATABASE')))}/tables/@{encodeURIComponent(encodeURIComponent(appsetting('CSR_SQL_TABLE')))}/onupdateditems"
+        },
+        "runtimeConfiguration": { "secureData": { "properties": ["inputs", "outputs"] } }
+      }
+    },
+    "actions": {
+      "Archive_and_publish": {
+        "type": "Http",
+        "inputs": {
+          "method": "POST",
+          "uri": "@appsetting('INTAKE_URL')",
+          "authentication": { "type": "ManagedServiceIdentity", "audience": "@appsetting('INTAKE_AUDIENCE')" },
+          "body": {
+            "source": "csr",
+            "source_id": "@concat(string(triggerBody()[appsetting('CSR_ID_COLUMN')]), '/', string(triggerBody()[appsetting('CSR_VERSION_COLUMN')]))",
+            "received_at": "@triggerBody()[appsetting('CSR_UTC_COLUMN')]",
+            "subject": "@coalesce(triggerBody()?[appsetting('CSR_SUBJECT_COLUMN')], '')",
+            "body": "@coalesce(triggerBody()?[appsetting('CSR_BODY_COLUMN')], '')",
+            "oem": "@coalesce(triggerBody()?[appsetting('CSR_OEM_COLUMN')], '')",
+            "job": "@coalesce(triggerBody()?[appsetting('CSR_JOB_COLUMN')], '')",
+            "csr_id": "@string(triggerBody()[appsetting('CSR_ID_COLUMN')])"
+          }
+        },
+        "runtimeConfiguration": { "secureData": { "properties": ["inputs", "outputs"] } }
+      }
+    },
+    "outputs": {}
+  },
+  "kind": "Stateful"
+}

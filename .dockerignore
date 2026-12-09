@@ -1,0 +1,14 @@
+.git
+.venv
+.azure
+.env
+.env.*
+**/__pycache__
+**/*.egg-info
+*.sqlite3*
+reports
+raw-mock
+.coverage
+.mypy_cache
+.pytest_cache
+.ruff_cache

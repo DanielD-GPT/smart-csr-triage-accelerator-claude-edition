@@ -1,0 +1,21 @@
+# TODO(customer): replace all illustrative values with verified ServiceNow values; see deployment guide.
+correlation_field: correlation_id
+category:
+  application: software
+subcategory:
+  batch: batch
+assignment_group:
+  application_support: '00000000000000000000000000000001'
+priority_matrix:
+  '1/1': '1'
+  '1/2': '2'
+  '1/3': '3'
+  '2/1': '2'
+  '2/2': '3'
+  '2/3': '3'
+  '3/1': '3'
+  '3/2': '4'
+  '3/3': '4'
+default_p1_category: application
+default_p1_group: application_support
+fixed_fields: {}

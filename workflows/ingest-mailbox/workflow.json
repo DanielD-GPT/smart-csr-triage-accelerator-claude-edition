@@ -1,0 +1,47 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "Shared_mailbox": {
+        "type": "ApiConnection",
+        "recurrence": { "frequency": "Minute", "interval": "@int(appsetting('MAIL_POLL_MINUTES'))" },
+        "splitOn": "@triggerBody()?['value']",
+        "inputs": {
+          "host": { "connection": { "referenceName": "office365" } },
+          "method": "get",
+          "path": "/v2/SharedMailbox/Mail/OnNewEmail",
+          "queries": {
+            "mailboxAddress": "@appsetting('ALERT_MAILBOX_ADDRESS')",
+            "folderPath": "Inbox",
+            "importance": "Any",
+            "includeAttachments": false,
+            "fetchOnlyWithAttachment": false
+          }
+        },
+        "runtimeConfiguration": { "secureData": { "properties": ["inputs", "outputs"] } }
+      }
+    },
+    "actions": {
+      "Archive_and_publish": {
+        "type": "Http",
+        "inputs": {
+          "method": "POST",
+          "uri": "@appsetting('INTAKE_URL')",
+          "authentication": { "type": "ManagedServiceIdentity", "audience": "@appsetting('INTAKE_AUDIENCE')" },
+          "body": {
+            "source": "alert_mailbox",
+            "source_id": "@coalesce(triggerBody()?['internetMessageId'], triggerBody()?['id'])",
+            "received_at": "@triggerBody()?['receivedDateTime']",
+            "subject": "@coalesce(triggerBody()?['subject'], '')",
+            "body": "@coalesce(triggerBody()?['body'], '')",
+            "is_html": "@coalesce(triggerBody()?['isHtml'], true)"
+          }
+        },
+        "runtimeConfiguration": { "secureData": { "properties": ["inputs", "outputs"] } }
+      }
+    },
+    "outputs": {}
+  },
+  "kind": "Stateful"
+}

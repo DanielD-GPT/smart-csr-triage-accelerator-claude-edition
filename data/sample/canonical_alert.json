@@ -1,0 +1,18 @@
+{
+  "item_id": "86a5a65f-c08b-498d-9beb-0d35047ac525",
+  "source": "alert_mailbox",
+  "received_utc": "2026-10-12T14:00:00Z",
+  "subject": "Synthetic load failure",
+  "body_text": "The example batch could not load last night's report.",
+  "sender": "demo@example.invalid",
+  "oem_name": "example-oem",
+  "affected_job": "example-load",
+  "error_signature": "load failed",
+  "raw_ref": "raw/2026-10-12/86a5a65f-c08b-498d-9beb-0d35047ac525.json",
+  "csr_id": null,
+  "attachments_meta": [],
+  "fingerprint": "44b2568ffcd50b179b5f00394501e0337e754a597f5ed438ccfa97a978827ccb",
+  "session_id": "44b2568ffcd50b179b5f00394501e0337e754a597f5ed438ccfa97a978827ccb",
+  "priority_hint": null,
+  "schema_version": "1.0"
+}

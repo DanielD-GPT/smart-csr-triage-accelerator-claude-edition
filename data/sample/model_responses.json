@@ -1,0 +1,37 @@
+{
+  "86a5a65f-c08b-498d-9beb-0d35047ac525": {
+    "is_actionable": true,
+    "is_noise": false,
+    "is_p1_candidate": false,
+    "category": "application",
+    "subcategory": "batch",
+    "priority": 3,
+    "urgency": 2,
+    "impact": 3,
+    "assignment_group": "application_support",
+    "duplicate_of": null,
+    "duplicate_reason": null,
+    "confidence": {
+      "overall": 0.99,
+      "is_actionable": 0.99,
+      "is_noise": 0.99,
+      "is_p1_candidate": 0.99,
+      "category": 0.99,
+      "subcategory": 0.99,
+      "priority": 0.99,
+      "urgency": 0.99,
+      "impact": 0.99,
+      "assignment_group": 0.99,
+      "duplicate_of": 0.99,
+      "proposed_short_description": 0.99,
+      "proposed_description": 0.99,
+      "work_note": 0.99
+    },
+    "proposed_short_description": "Synthetic batch job failed",
+    "proposed_description": "The example report did not load from the nightly batch.",
+    "work_note": null,
+    "rationale": "The supplied text describes a failed batch process.",
+    "needs_human_review": false,
+    "review_reason": null
+  }
+}

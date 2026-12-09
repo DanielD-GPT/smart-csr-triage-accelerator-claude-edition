@@ -1,0 +1,286 @@
+{
+  "$defs": {
+    "FieldConfidence": {
+      "additionalProperties": false,
+      "properties": {
+        "assignment_group": {
+          "$ref": "#/$defs/Score"
+        },
+        "category": {
+          "$ref": "#/$defs/Score"
+        },
+        "duplicate_of": {
+          "$ref": "#/$defs/Score"
+        },
+        "impact": {
+          "$ref": "#/$defs/Score"
+        },
+        "is_actionable": {
+          "$ref": "#/$defs/Score"
+        },
+        "is_noise": {
+          "$ref": "#/$defs/Score"
+        },
+        "is_p1_candidate": {
+          "$ref": "#/$defs/Score"
+        },
+        "overall": {
+          "$ref": "#/$defs/Score"
+        },
+        "priority": {
+          "$ref": "#/$defs/Score"
+        },
+        "proposed_description": {
+          "$ref": "#/$defs/Score"
+        },
+        "proposed_short_description": {
+          "$ref": "#/$defs/Score"
+        },
+        "subcategory": {
+          "$ref": "#/$defs/Score"
+        },
+        "urgency": {
+          "$ref": "#/$defs/Score"
+        },
+        "work_note": {
+          "$ref": "#/$defs/Score"
+        }
+      },
+      "required": [
+        "overall",
+        "is_actionable",
+        "is_noise",
+        "is_p1_candidate",
+        "category",
+        "subcategory",
+        "priority",
+        "urgency",
+        "impact",
+        "assignment_group",
+        "duplicate_of",
+        "proposed_short_description",
+        "proposed_description",
+        "work_note"
+      ],
+      "title": "FieldConfidence",
+      "type": "object"
+    },
+    "Label": {
+      "maxLength": 100,
+      "minLength": 1,
+      "type": "string"
+    },
+    "Priority": {
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "type": "integer"
+    },
+    "Score": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "Severity": {
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "type": "integer"
+    },
+    "ShortText": {
+      "maxLength": 160,
+      "minLength": 1,
+      "type": "string"
+    },
+    "TicketNumber": {
+      "pattern": "^[A-Z][A-Z0-9_-]{1,39}$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assignment_group": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Label"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "category": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Label"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "confidence": {
+      "$ref": "#/$defs/FieldConfidence"
+    },
+    "duplicate_of": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TicketNumber"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "duplicate_reason": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Duplicate Reason"
+    },
+    "impact": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Severity"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "is_actionable": {
+      "title": "Is Actionable",
+      "type": "boolean"
+    },
+    "is_noise": {
+      "title": "Is Noise",
+      "type": "boolean"
+    },
+    "is_p1_candidate": {
+      "title": "Is P1 Candidate",
+      "type": "boolean"
+    },
+    "needs_human_review": {
+      "title": "Needs Human Review",
+      "type": "boolean"
+    },
+    "priority": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Priority"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "proposed_description": {
+      "anyOf": [
+        {
+          "maxLength": 4000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Proposed Description"
+    },
+    "proposed_short_description": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShortText"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rationale": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "review_reason": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Review Reason"
+    },
+    "subcategory": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Label"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "urgency": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Severity"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "work_note": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Work Note"
+    }
+  },
+  "required": [
+    "is_actionable",
+    "is_noise",
+    "is_p1_candidate",
+    "category",
+    "subcategory",
+    "priority",
+    "urgency",
+    "impact",
+    "assignment_group",
+    "duplicate_of",
+    "duplicate_reason",
+    "confidence",
+    "proposed_short_description",
+    "proposed_description",
+    "work_note",
+    "rationale",
+    "needs_human_review",
+    "review_reason"
+  ],
+  "title": "TriageResult",
+  "type": "object"
+}

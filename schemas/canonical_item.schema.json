@@ -1,0 +1,171 @@
+{
+  "$defs": {
+    "AttachmentMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "content_type": {
+          "maxLength": 127,
+          "title": "Content Type",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "content_type",
+        "size_bytes"
+      ],
+      "title": "AttachmentMeta",
+      "type": "object"
+    },
+    "Fingerprint": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "Priority": {
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "type": "integer"
+    },
+    "RawRef": {
+      "maxLength": 512,
+      "pattern": "^raw/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*(?:\\.[A-Za-z0-9_-]+)?$",
+      "type": "string"
+    },
+    "Source": {
+      "enum": [
+        "alert_mailbox",
+        "csr",
+        "servicenow"
+      ],
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "affected_job": {
+      "maxLength": 160,
+      "title": "Affected Job",
+      "type": "string"
+    },
+    "attachments_meta": {
+      "items": {
+        "$ref": "#/$defs/AttachmentMeta"
+      },
+      "maxItems": 25,
+      "title": "Attachments Meta",
+      "type": "array"
+    },
+    "body_text": {
+      "maxLength": 16384,
+      "title": "Body Text",
+      "type": "string"
+    },
+    "csr_id": {
+      "anyOf": [
+        {
+          "maxLength": 160,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Csr Id"
+    },
+    "error_signature": {
+      "maxLength": 512,
+      "title": "Error Signature",
+      "type": "string"
+    },
+    "fingerprint": {
+      "$ref": "#/$defs/Fingerprint"
+    },
+    "item_id": {
+      "format": "uuid",
+      "title": "Item Id",
+      "type": "string"
+    },
+    "oem_name": {
+      "maxLength": 160,
+      "title": "Oem Name",
+      "type": "string"
+    },
+    "priority_hint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Priority"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "raw_ref": {
+      "$ref": "#/$defs/RawRef"
+    },
+    "received_utc": {
+      "format": "date-time",
+      "title": "Received Utc",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sender": {
+      "maxLength": 320,
+      "title": "Sender",
+      "type": "string"
+    },
+    "session_id": {
+      "$ref": "#/$defs/Fingerprint"
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "subject": {
+      "maxLength": 512,
+      "title": "Subject",
+      "type": "string"
+    }
+  },
+  "required": [
+    "item_id",
+    "source",
+    "received_utc",
+    "subject",
+    "body_text",
+    "sender",
+    "oem_name",
+    "affected_job",
+    "error_signature",
+    "raw_ref",
+    "csr_id",
+    "attachments_meta",
+    "fingerprint",
+    "session_id",
+    "priority_hint",
+    "schema_version"
+  ],
+  "title": "CanonicalItem",
+  "type": "object"
+}

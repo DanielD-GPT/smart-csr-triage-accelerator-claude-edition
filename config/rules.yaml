@@ -1,0 +1,15 @@
+version: '1.0.0'
+rules:
+  # TODO(customer): replace synthetic phrases with verified local signals. Bump version when edited.
+  - id: critical-service-unavailable
+    action: force_p1
+    sources: [alert_mailbox, csr]
+    phrases: ['payment outage', 'checkout unavailable', 'sitewide connectivity outage']
+  - id: potential-critical-impact
+    action: force_review
+    sources: [alert_mailbox, csr]
+    phrases: ['possible outage', 'intermittent checkout', 'misrouted csr']
+  - id: synthetic-monitor-benign
+    action: suppress
+    sources: [alert_mailbox]
+    phrases: ['synthetic healthcheck successful']

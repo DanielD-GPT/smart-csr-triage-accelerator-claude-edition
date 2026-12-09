@@ -1,0 +1,60 @@
+name: Deploy in shadow mode
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Protected GitHub environment to use
+        required: true
+        type: choice
+        options: [dev, prod]
+      apply:
+        description: Provision and release (otherwise preview only)
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: smart-csr-${{ inputs.profile }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    # Configure the prod environment to require reviewers and restrict branches.
+    environment: ${{ inputs.profile }}
+    runs-on: ${{ inputs.profile == 'prod' && fromJSON('["self-hosted", "linux", "csr-private"]') || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install release tools in isolated venv
+        run: |
+          python -m venv .venv
+          .venv/bin/python -c "import sys,pathlib; assert pathlib.Path(sys.prefix)==pathlib.Path('.venv').resolve() and sys.version_info[:2]==(3,12)"
+          .venv/bin/python -m pip --require-virtualenv install --require-hashes -r requirements.lock
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Validate or release the commit image
+        shell: pwsh
+        env:
+          CSR_PROFILE: ${{ inputs.profile }}
+          CSR_APPLY: ${{ inputs.apply }}
+          CSR_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          CSR_OVERRIDES: ${{ vars.CSR_OVERRIDES_JSON }}
+          CSR_WORKFLOW_HOST: ${{ vars.CSR_WORKFLOW_HOST }}
+          PYTHONPATH: ./src
+        run: |
+          $apply = $env:CSR_APPLY -eq 'true'
+          $overrides = if ($env:CSR_OVERRIDES) { $env:CSR_OVERRIDES } else { '{}' }
+          ./scripts/deploy.ps1 -Profile $env:CSR_PROFILE -ResourceGroup $env:CSR_RESOURCE_GROUP `
+            -CommitSha $env:GITHUB_SHA -Overrides $overrides -Apply:$apply -WorkflowHost $env:CSR_WORKFLOW_HOST

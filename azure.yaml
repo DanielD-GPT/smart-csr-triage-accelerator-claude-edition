@@ -1,0 +1,5 @@
+name: smart-csr-triage-accelerator
+infra:
+  provider: bicep
+  path: infra
+  module: azd
